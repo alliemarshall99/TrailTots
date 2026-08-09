@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast, Toaster } from "sonner";
 import {
   MapPin, Search, Heart, Star, ChevronLeft, ChevronRight,
@@ -1614,6 +1614,83 @@ function TodayScreen({ nav }: { nav: NavFn }) {
   );
 }
 
+// ─── Splash Screen ───────────────────────────────────────────────────────────
+function SplashScreen({ onDone }: { onDone: () => void }) {
+  const [fading, setFading] = useState(false);
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setFading(true), 2400);
+    const t2 = setTimeout(onDone, 2900);
+    return () => { clearTimeout(t1); clearTimeout(t2); };
+  }, [onDone]);
+
+  function dismiss() { setFading(true); setTimeout(onDone, 500); }
+
+  return (
+    <div
+      className="absolute inset-0 z-50 flex flex-col items-center justify-center cursor-pointer"
+      style={{ background: G, transition: "opacity 0.5s ease", opacity: fading ? 0 : 1 }}
+      onClick={dismiss}
+    >
+      {/* Custom mark — trail + stroller scene */}
+      <div style={{ animation: "splashPop 0.65s cubic-bezier(0.34,1.56,0.64,1) 0.05s both" }}>
+        <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+          {/* Soft glow rings */}
+          <circle cx="48" cy="48" r="46" fill="rgba(255,255,255,0.1)" />
+          <circle cx="48" cy="48" r="36" fill="rgba(255,255,255,0.1)" />
+          <circle cx="48" cy="48" r="26" fill="rgba(255,255,255,0.12)" />
+          {/* Dotted trail */}
+          <path d="M48 82 Q34 66 48 52 Q62 38 48 24" stroke="rgba(255,255,255,0.45)" strokeWidth="2.5" strokeDasharray="4,4" strokeLinecap="round" />
+          {/* Stroller (top of trail) */}
+          <g transform="translate(32, 14)" stroke="white" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M3 6l5 10h10l3-10" strokeWidth="2.2" />
+            <path d="M3 6H0.5" strokeWidth="2.2" />
+            <circle cx="8" cy="18.5" r="3" strokeWidth="2" />
+            <circle cx="16" cy="18.5" r="3" strokeWidth="2" />
+            <path d="M3 11Q8 8 18 12" strokeWidth="1.6" />
+          </g>
+          {/* Tree left */}
+          <g transform="translate(11, 42)" fill="rgba(255,255,255,0.65)">
+            <polygon points="9,0 17,11 1,11" />
+            <polygon points="9,8 16,17 2,17" />
+            <rect x="7" y="17" width="4" height="7" rx="1" />
+          </g>
+          {/* Tree right */}
+          <g transform="translate(62, 46)" fill="rgba(255,255,255,0.65)">
+            <polygon points="8,0 15,10 1,10" />
+            <polygon points="8,7 14,15 2,15" />
+            <rect x="6" y="15" width="4" height="6" rx="1" />
+          </g>
+          {/* Footprint dots */}
+          <circle cx="44" cy="66" r="2.5" fill="rgba(255,255,255,0.5)" />
+          <circle cx="52" cy="75" r="2.5" fill="rgba(255,255,255,0.5)" />
+        </svg>
+      </div>
+
+      {/* Wordmark */}
+      <div style={{ animation: "splashUp 0.55s ease 0.35s both", textAlign: "center", marginTop: 22 }}>
+        <h1 style={{ fontFamily: D, fontSize: 54, fontWeight: 900, color: "white", lineHeight: 1, letterSpacing: -1.5, margin: 0 }}>
+          Trail Tots
+        </h1>
+      </div>
+
+      {/* Tagline */}
+      <div style={{ animation: "splashUp 0.55s ease 0.6s both", textAlign: "center", marginTop: 10 }}>
+        <p style={{ fontFamily: B, fontSize: 14, color: "rgba(255,255,255,0.72)", fontWeight: 500, margin: 0 }}>
+          Little adventures, right this way.
+        </p>
+      </div>
+
+      {/* Bottom label */}
+      <div style={{ position: "absolute", bottom: 48, animation: "splashUp 0.55s ease 0.85s both" }}>
+        <p style={{ fontFamily: B, fontSize: 10, color: "rgba(255,255,255,0.4)", fontWeight: 700, letterSpacing: "0.18em", textTransform: "uppercase", margin: 0 }}>
+          For parents + little explorers
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ─── Bottom Navigation ────────────────────────────────────────────────────────
 function BottomNav({ tab, changeTab }: { tab: string; changeTab: (t: string) => void }) {
   const tabs = [
@@ -1647,6 +1724,7 @@ export default function App() {
   const [collId, setCollId] = useState("1");
   const [groupId, setGroupId] = useState("1");
   const [saved, setSaved] = useState<Set<string>>(new Set(["2", "5"]));
+  const [showSplash, setShowSplash] = useState(true);
 
   function nav(s: string, params?: { dest?: string; coll?: string; group?: string }) {
     setScreen(s);
@@ -1717,12 +1795,23 @@ export default function App() {
 
         {/* Bottom nav */}
         <BottomNav tab={tab} changeTab={changeTab} />
+
+        {/* Splash */}
+        {showSplash && <SplashScreen onDone={() => setShowSplash(false)} />}
       </div>
 
       <Toaster position="top-center" toastOptions={{ style: { fontFamily: B, fontSize: 13, borderRadius: 16 } }} />
       <style>{`
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        @keyframes splashPop {
+          from { opacity: 0; transform: scale(0.65); }
+          to   { opacity: 1; transform: scale(1); }
+        }
+        @keyframes splashUp {
+          from { opacity: 0; transform: translateY(18px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
       `}</style>
     </div>
   );
